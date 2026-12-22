@@ -7,17 +7,7 @@
   "extra_config": {
     "telemetry/opentelemetry": {
       "service_name": "krakend-gateway",
-      "metric_reporting_period": 1,
-      "exporters": {
-        "otlp": [
-          {
-            "name": "jaeger",
-            "host": "jaeger",
-            "port": 4318,
-            "use_http": true
-          }
-        ]
-      }
+      "metric_reporting_period": 1
     }
   },
   "endpoints": [
