@@ -1,0 +1,114 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: graylog-mongo
+spec:
+  selector:
+    matchLabels:
+      app: graylog-mongo
+  template:
+    metadata:
+      labels:
+        app: graylog-mongo
+    spec:
+      containers:
+        - name: mongo
+          image: mongo:6.0
+          ports:
+            - containerPort: 27017
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: graylog-mongo
+spec:
+  selector:
+    app: graylog-mongo
+  ports:
+    - port: 27017
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: graylog-opensearch
+spec:
+  selector:
+    matchLabels:
+      app: graylog-opensearch
+  template:
+    metadata:
+      labels:
+        app: graylog-opensearch
+    spec:
+      containers:
+        - name: opensearch
+          image: opensearchproject/opensearch:2.15.0
+          env:
+            - name: discovery.type
+              value: single-node
+            - name: DISABLE_SECURITY_PLUGIN
+              value: "true"
+            - name: OPENSEARCH_JAVA_OPTS
+              value: "-Xms512m -Xmx512m"
+          ports:
+            - containerPort: 9200
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: graylog-opensearch
+spec:
+  selector:
+    app: graylog-opensearch
+  ports:
+    - port: 9200
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: graylog
+spec:
+  selector:
+    matchLabels:
+      app: graylog
+  template:
+    metadata:
+      labels:
+        app: graylog
+    spec:
+      containers:
+        - name: graylog
+          image: graylog/graylog:6.0
+          env:
+            - name: GRAYLOG_PASSWORD_SECRET
+              value: "somepasswordpepper1234567890abcdef"
+            - name: GRAYLOG_ROOT_PASSWORD_SHA2
+              value: "8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918" # пароль: admin
+            - name: GRAYLOG_HTTP_EXTERNAL_URI
+              value: "http://127.0.0.1:9000/"
+            - name: GRAYLOG_MONGODB_URI
+              value: "mongodb://graylog-mongo:27017/graylog"
+            - name: GRAYLOG_ELASTICSEARCH_HOSTS
+              value: "http://graylog-opensearch:9200"
+            - name: GRAYLOG_SERVER_JAVA_OPTS
+              value: "-Xms512m -Xmx512m"
+          ports:
+            - containerPort: 9000
+            - containerPort: 12201
+              protocol: UDP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: graylog
+spec:
+  selector:
+    app: graylog
+  ports:
+    - name: web
+      port: 9000
+      targetPort: 9000
+    - name: gelf-udp
+      port: 12201
+      targetPort: 12201
+      protocol: UDP

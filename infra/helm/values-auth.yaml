@@ -1,0 +1,16 @@
+image:
+  repository: auth-service
+  tag: "1.0"
+resources:
+  requests:
+    cpu: "200m"
+    memory: "384Mi"
+  limits:
+    cpu: "500m"
+    memory: "512Mi"
+env:
+  DB_HOST: "postgres-auth-postgresql"
+  DB_NAME: "auth_db"
+  DB_USER: "auth_user"
+  DB_PASSWORD: "auth_pass"
+  REDIS_HOST: "redis-master"

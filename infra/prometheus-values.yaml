@@ -1,0 +1,15 @@
+grafana:
+  adminPassword: admin
+  service:
+    type: ClusterIP
+
+prometheus:
+  prometheusSpec:
+    serviceMonitorSelectorNilUsesHelmValues: false
+    additionalScrapeConfigs:
+      - job_name: 'postgres-exporters'
+        static_configs:
+          - targets:
+              - 'postgres-auth-postgresql-metrics:9187'
+              - 'postgres-order-postgresql-metrics:9187'
+              - 'postgres-delivery-postgresql-metrics:9187'

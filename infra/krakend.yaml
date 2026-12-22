@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: krakend
+spec:
+  selector:
+    matchLabels:
+      app: krakend
+  template:
+    metadata:
+      labels:
+        app: krakend
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: krakend
+          image: devopsfaith/krakend:2.7
+          command: ["krakend", "run", "-c", "/etc/krakend/krakend.json"]
+          env:
+            - name: KRAKEND_PORT
+              value: "8080"
+          ports:
+            - containerPort: 8080
+          volumeMounts:
+            - name: config
+              mountPath: /etc/krakend
+      volumes:
+        - name: config
+          configMap:
+            name: krakend-config

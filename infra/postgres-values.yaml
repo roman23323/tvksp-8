@@ -1,0 +1,19 @@
+primary:
+  extendedConfiguration: |
+    max_connections = 100
+  persistence:
+    enabled: true
+    size: 1Gi
+  initdb:
+    scriptsConfigMap: postgres-init-script
+
+metrics:
+  enabled: true
+  customMetrics: {}
+  extraEnvVars:
+    - name: DATA_SOURCE_URI
+      value: "127.0.0.1:5432/postgres?sslmode=disable"
+    - name: DATA_SOURCE_USER
+      value: "monitoring_user"
+    - name: DATA_SOURCE_PASS
+      value: "monitoring_pass"

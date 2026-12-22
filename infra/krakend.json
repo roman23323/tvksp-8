@@ -1,0 +1,118 @@
+{
+  "$schema": "https://krakend.io",
+  "version": 3,
+  "name": "KrakenD API Gateway",
+  "port": 8080,
+  "timeout": "5000ms",
+  "extra_config": {
+    "telemetry/opentelemetry": {
+      "service_name": "krakend-gateway",
+      "metric_reporting_period": 1,
+      "exporters": {
+        "otlp": [
+          {
+            "name": "jaeger",
+            "host": "jaeger",
+            "port": 4318,
+            "use_http": true
+          }
+        ]
+      }
+    }
+  },
+  "endpoints": [
+    {
+      "endpoint": "/api/auth/register",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "backend": [
+        {
+          "url_pattern": "/auth/register",
+          "host": ["http://auth-service:8080"],
+          "encoding": "no-op"
+        }
+      ]
+    },
+    {
+      "endpoint": "/api/auth/login",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "backend": [
+        {
+          "url_pattern": "/auth/login",
+          "host": ["http://auth-service:8080"],
+          "encoding": "no-op"
+        }
+      ]
+    },
+    {
+      "endpoint": "/api/orders",
+      "method": "POST",
+      "input_headers": ["Authorization", "Content-Type"],
+      "extra_config": {
+        "proxy": {
+          "sequential": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/auth/validate",
+          "method": "GET",
+          "host": ["http://auth-service:8080"],
+          "is_collection": false
+        },
+        {
+          "url_pattern": "/orders",
+          "method": "POST",
+          "host": ["http://order-service:8080"]
+        }
+      ]
+    },
+    {
+      "endpoint": "/api/orders",
+      "method": "GET",
+      "input_headers": ["Authorization"],
+      "extra_config": {
+        "proxy": {
+          "sequential": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/auth/validate",
+          "method": "GET",
+          "host": ["http://auth-service:8080"]
+        },
+        {
+          "url_pattern": "/orders",
+          "method": "GET",
+          "host": ["http://order-service:8080"],
+          "is_collection": true
+        }
+      ]
+    },
+    {
+      "endpoint": "/api/deliveries",
+      "method": "GET",
+      "input_headers": ["Authorization"],
+      "extra_config": {
+        "proxy": {
+          "sequential": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/auth/validate",
+          "method": "GET",
+          "host": ["http://auth-service:8080"]
+        },
+        {
+          "url_pattern": "/deliveries",
+          "method": "GET",
+          "host": ["http://delivery-service:8080"],
+          "is_collection": true
+        }
+      ]
+    }
+  ]
+}
