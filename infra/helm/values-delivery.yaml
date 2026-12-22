@@ -14,3 +14,5 @@ env:
   DB_USER: "delivery_user"
   DB_PASSWORD: "delivery_pass"
   KAFKA_BOOTSTRAP_SERVERS: "kafka:9092"
+  GRAYLOG_HOST: "graylog"
+  GRAYLOG_PORT: "12201"

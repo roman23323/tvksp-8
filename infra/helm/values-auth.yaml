@@ -14,3 +14,5 @@ env:
   DB_USER: "auth_user"
   DB_PASSWORD: "auth_pass"
   REDIS_HOST: "redis-master"
+  GRAYLOG_HOST: "graylog"
+  GRAYLOG_PORT: "12201"
